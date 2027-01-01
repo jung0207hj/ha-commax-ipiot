@@ -257,7 +257,7 @@ class CommaxApiTest(unittest.TestCase):
 
     # -- devices ------------------------------------------------------------
 
-    def test_list_devices_filters_visible_and_normalizes(self):
+    def test_list_devices_flags_hidden_and_normalizes(self):
         session = FakeSession([(200, device_payload())])
         api = api_mod.CommaxRuvieApi("example-user", "pw", session=session)
         api._token = "test-token"
@@ -265,12 +265,15 @@ class CommaxApiTest(unittest.TestCase):
 
         devices = self.run_async(api.list_devices())
 
-        self.assertEqual([d["rootUuid"] for d in devices], ["uuid-light", "uuid-dose"])
+        self.assertEqual(
+            [d["rootUuid"] for d in devices], ["uuid-light", "uuid-hidden", "uuid-dose"]
+        )
+        self.assertEqual([d["hidden"] for d in devices], [False, True, False])
         self.assertEqual(devices[0]["nickname"], "거실등")
         self.assertEqual(devices[0]["rootDevice"], "switch")
         self.assertEqual(devices[0]["subDevice"][0]["sort"], "switchBinary")
         # visible missing -> kept
-        self.assertEqual(devices[1]["rootUuid"], "uuid-dose")
+        self.assertEqual(devices[2]["rootUuid"], "uuid-dose")
         self.assertEqual(
             session.calls[0]["url"], "https://api.ruvie.co.kr:4100/v1/gateways/gw-1"
         )
@@ -290,13 +293,28 @@ class CommaxApiTest(unittest.TestCase):
 
         devices = self.run_async(api.list_devices())
 
-        self.assertEqual(len(devices), 2)
+        self.assertEqual(len(devices), 3)
         self.assertEqual(api.gateway_no, "gw-flow")
         self.assertEqual(len(session.calls), 3)
         self.assertEqual(session.calls[2]["url"], "https://api.ruvie.co.kr:4100/v1/gateways/gw-flow")
         self.assertEqual(
             session.calls[2]["kwargs"]["headers"]["Authorization"], "Bearer tok-flow"
         )
+
+    def test_list_devices_reads_every_gateway(self):
+        session = FakeSession(
+            [
+                auth_ok("tok-flow"),
+                (200, {"gateways": [{"gatewayNo": "gw-a"}, {"gatewayNo": "gw-b"}]}),
+                (200, device_payload()),
+                (200, device_payload()),
+            ]
+        )
+        api = api_mod.CommaxRuvieApi("example-user", "pw", session=session)
+
+        devices = self.run_async(api.list_devices())
+
+        self.assertEqual([d["gatewayNo"] for d in devices], ["gw-a"] * 3 + ["gw-b"] * 3)
 
     def test_filter_visible_handles_boolean_and_junk(self):
         devices = api_mod.filter_visible_devices(
@@ -419,7 +437,7 @@ class CommaxApiTest(unittest.TestCase):
 
         devices = self.run_async(api.list_devices())
 
-        self.assertEqual(len(devices), 2)
+        self.assertEqual(len(devices), 3)
         self.assertEqual(api.token, "new-token")
         self.assertEqual(len(session.calls), 3)
         self.assertEqual(

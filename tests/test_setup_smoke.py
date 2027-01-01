@@ -158,9 +158,10 @@ class IntegrationSmokeTest(unittest.TestCase):
                 "uuid-meter",
                 "uuid-env",
                 "uuid-unknown",
+                "uuid-hidden",
             },
         )
-        self.assertNotIn("uuid-hidden", coordinator.devices)
+        self.assertTrue(coordinator.devices["uuid-hidden"]["hidden"])
         self.assertEqual(coordinator.data["gateway_no"], "gw-smoke")
         self.assertEqual(
             coordinator.data["server_iot"], {"ip": "api.ruvie.co.kr", "port": 4100}
@@ -172,7 +173,7 @@ class IntegrationSmokeTest(unittest.TestCase):
         )
         entities = self.hass.config_entries.platform_entities
         self.assertEqual(len(entities["climate"]), 1)
-        self.assertEqual(len(entities["switch"]), 2)
+        self.assertEqual(len(entities["switch"]), 3)  # gas lock, light, hidden light
         self.assertEqual(len(entities["fan"]), 1)
         self.assertEqual(len(entities["sensor"]), 5)
 
@@ -182,7 +183,7 @@ class IntegrationSmokeTest(unittest.TestCase):
             logs.output,
         )
         self.assertTrue(
-            any("COMMAX IP Home IoT 기기 7개를 불러왔습니다" in line for line in logs.output),
+            any("COMMAX IP Home IoT 기기 8개를 불러왔습니다" in line for line in logs.output),
             logs.output,
         )
 
@@ -324,26 +325,26 @@ class IntegrationSmokeTest(unittest.TestCase):
         self.assertEqual((on_sub["sort"], on_sub["value"]), ("switchBinary", "on"))
         self.assertEqual((speed_sub["sort"], speed_sub["value"]), ("fanSpeed", "medium"))
 
-        asyncio.run(fan.set_percentage(100))
+        asyncio.run(fan.async_set_percentage(100))
         self.assertLastCommand("uuid-fan", "fanSpeed", "high")
         self.assertEqual(fan.percentage, 100)
 
-        asyncio.run(fan.set_percentage(1))
+        asyncio.run(fan.async_set_percentage(1))
         # 1% snaps to the lowest speed ("low", 33%).
         self.assertLastCommand("uuid-fan", "fanSpeed", "low")
         self.assertEqual(fan.percentage, 33)
 
-        asyncio.run(fan.set_preset_mode("bypass"))
+        asyncio.run(fan.async_set_preset_mode("bypass"))
         self.assertLastCommand("uuid-fan", "modeBinary", "bypass")
         self.assertEqual(fan.preset_mode, "bypass")
 
         calls_before = len(self.session.calls)
         with self.assertRaises(HomeAssistantError):
-            asyncio.run(fan.set_preset_mode("turbo"))
+            asyncio.run(fan.async_set_preset_mode("turbo"))
         self.assertEqual(len(self.session.calls), calls_before)
 
         # set_percentage(0) turns the fan off through switchBinary.
-        asyncio.run(fan.set_percentage(0))
+        asyncio.run(fan.async_set_percentage(0))
         self.assertLastCommand("uuid-fan", "switchBinary", "off")
         self.assertFalse(fan.is_on)
 
@@ -420,12 +421,12 @@ class IntegrationSmokeTest(unittest.TestCase):
         )
 
         entry_part = diag["entry"]
-        self.assertEqual(entry_part["title"], "COMMAX IPHomeIoT (test-user)")
+        self.assertEqual(entry_part["title"], "COMMAX IPHomeIoT")
         self.assertEqual(entry_part["state"], "LOADED")
         self.assertEqual(entry_part["data"][const.CONF_PASSWORD], ha_stub.REDACTED)
-        self.assertEqual(entry_part["data"][const.CONF_USERNAME], "test-user")
+        self.assertEqual(entry_part["data"][const.CONF_USERNAME], ha_stub.REDACTED)
         self.assertEqual(
-            entry_part["data"][const.CONF_DEVICE_UUID], "commax-ha-test-device"
+            entry_part["data"][const.CONF_DEVICE_UUID], ha_stub.REDACTED
         )
         self.assertEqual(entry_part["options"], {})
 
@@ -440,11 +441,12 @@ class IntegrationSmokeTest(unittest.TestCase):
         self.assertNotIn("token", api_part)
 
         self.assertTrue(diag["coordinator"]["last_update_success"])
-        self.assertEqual(diag["coordinator"]["device_count"], 7)
+        self.assertEqual(diag["coordinator"]["device_count"], 8)
         self.assertEqual(
             diag["coordinator"]["classified"],
             {
                 "uuid-boiler": "climate",
+                "uuid-hidden": "switch",
                 "uuid-light": "switch",
                 "uuid-gas": "lock",
                 "uuid-fan": "fan",
@@ -453,7 +455,7 @@ class IntegrationSmokeTest(unittest.TestCase):
                 "uuid-unknown": "unknown",
             },
         )
-        self.assertEqual(len(diag["devices_raw"]), 7)
+        self.assertEqual(len(diag["devices_raw"]), 8)
         self.assertEqual(
             diag["devices"]["uuid-light"]["subDevice"][0]["value"], "off"
         )
