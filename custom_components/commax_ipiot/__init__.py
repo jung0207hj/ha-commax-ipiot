@@ -75,7 +75,13 @@ class CommaxCoordinator(DataUpdateCoordinator):
                     device.get("nickname"),
                 )
                 continue
-            devices[str(root_uuid)] = device
+            # Two devices can share one rootUuid; keep both instead of overwriting.
+            key = str(root_uuid)
+            number = 2
+            while key in devices:
+                key = f"{root_uuid}#{number}"
+                number += 1
+            devices[key] = device
 
         return {
             "devices": devices,
@@ -204,6 +210,14 @@ def _log_device_structure(coordinator: CommaxCoordinator) -> None:
                 unknown_sorts,
                 sorts,
             )
+
+    hidden = [
+        f"{dev.get('nickname')}({dev.get('rootDevice')})"
+        for dev in coordinator.devices.values()
+        if dev.get("hidden")
+    ]
+    if hidden:
+        _LOGGER.warning("COMMAX 서버가 숨김으로 표시한 기기도 불러왔습니다: %s", hidden)
 
     _LOGGER.info(
         "COMMAX IP Home IoT 기기 %d개를 불러왔습니다. 분류: %s",

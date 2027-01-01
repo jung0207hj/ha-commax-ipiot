@@ -160,9 +160,9 @@ class CommaxFan(CommaxEntity, FanEntity):
             await self._send(SUB_SWITCH_BINARY, "on", switch_sub.get("subUuid"))
 
         if preset_mode is not None:
-            await self.set_preset_mode(preset_mode)
+            await self.async_set_preset_mode(preset_mode)
         if percentage is not None:
-            await self.set_percentage(percentage)
+            await self.async_set_percentage(percentage)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         sub = self.subdevice(SUB_SWITCH_BINARY, require_writable=True)
@@ -176,7 +176,7 @@ class CommaxFan(CommaxEntity, FanEntity):
             return
         raise HomeAssistantError("환기시스템 전원 제어 항목을 찾지 못했습니다.")
 
-    async def set_percentage(self, percentage: int) -> None:
+    async def async_set_percentage(self, percentage: int) -> None:
         if percentage <= 0:
             await self.async_turn_off()
             return
@@ -191,7 +191,7 @@ class CommaxFan(CommaxEntity, FanEntity):
         if switch_sub is not None and self._is_on is not True:
             await self._send(SUB_SWITCH_BINARY, "on", switch_sub.get("subUuid"))
 
-    async def set_preset_mode(self, preset_mode: str) -> None:
+    async def async_set_preset_mode(self, preset_mode: str) -> None:
         if preset_mode not in self._presets:
             raise HomeAssistantError(f"지원하지 않는 환기 모드입니다: {preset_mode}")
         sub = self.subdevice(SUB_FAN_MODE, require_writable=True)

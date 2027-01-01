@@ -25,6 +25,9 @@ class CommaxEntity(CoordinatorEntity):
 
         device = coordinator.get_device(root_uuid) or {}
         nickname = device.get("nickname") or "Commax 기기"
+        # Hidden boilers are shown; other hidden devices start disabled.
+        if device.get("hidden") and unique_suffix != "climate":
+            self._attr_entity_registry_enabled_default = False
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, root_uuid)},
             name=str(nickname),

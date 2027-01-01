@@ -165,6 +165,7 @@ def normalize_device(device: dict[str, Any]) -> dict[str, Any]:
         "rootDevice": device.get("rootDevice"),
         "nickname": str(nickname) if nickname else "Commax 기기",
         "visible": device.get("visible", "true"),
+        "hidden": _device_is_hidden(device),
         "subDevice": sub_devices,
     }
 
@@ -517,12 +518,23 @@ class CommaxRuvieApi:
             await self.get_gateways()
 
     async def list_devices(self) -> list[dict[str, Any]]:
-        """List visible devices on the account's gateway."""
+        """List every device on every gateway; hidden ones are flagged, not dropped."""
         await self.async_ensure_auth()
-        gateway = quote(str(self.gateway_no), safe="")
-        payload = await self._authorized_json("GET", f"/v1/gateways/{gateway}")
-        raw_devices = filter_visible_devices(extract_devices(payload))
-        return [normalize_device(dev) for dev in raw_devices]
+        numbers: list[str] = []
+        for gw in self.gateways or [{"gatewayNo": self.gateway_no}]:
+            number = str(gw.get("gatewayNo") or "").strip()
+            if number and number not in numbers:
+                numbers.append(number)
+
+        result: list[dict[str, Any]] = []
+        for number in numbers:
+            gateway = quote(number, safe="")
+            payload = await self._authorized_json("GET", f"/v1/gateways/{gateway}")
+            for raw in extract_devices(payload):
+                device = normalize_device(raw)
+                device["gatewayNo"] = number
+                result.append(device)
+        return result
 
     async def send_command(
         self,
@@ -533,7 +545,9 @@ class CommaxRuvieApi:
         if not subdevices:
             raise CommaxApiError("전송할 명령 값이 없습니다.")
         await self.async_ensure_auth()
-        payload = build_command_payload(self.gateway_no, device, subdevices)
+        payload = build_command_payload(
+            device.get("gatewayNo") or self.gateway_no, device, subdevices
+        )
         _LOGGER.debug(
             "COMMAX 명령 전송: rootDevice=%s nickname=%s sorts=%s",
             device.get("rootDevice"),

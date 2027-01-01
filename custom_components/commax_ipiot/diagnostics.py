@@ -17,6 +17,8 @@ from homeassistant.core import HomeAssistant
 from .const import DOMAIN, classify_device
 
 TO_REDACT = {
+    "username",
+    "device_uuid",
     "password",
     "token",
     "access_token",
@@ -42,7 +44,7 @@ async def async_get_config_entry_diagnostics(
 
     return {
         "entry": {
-            "title": entry.title,
+            "title": "COMMAX IPHomeIoT",
             "state": state_name,
             "data": async_redact_data(dict(entry.data), TO_REDACT),
             "options": async_redact_data(dict(entry.options), TO_REDACT),
