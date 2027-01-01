@@ -1,0 +1,11 @@
+{
+  "domain": "commax_ipiot",
+  "name": "COMMAX IP Home IoT (Ruvie)",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://github.com/jaebong-human/commax-mcp",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "requirements": [],
+  "version": "0.1.0"
+}
