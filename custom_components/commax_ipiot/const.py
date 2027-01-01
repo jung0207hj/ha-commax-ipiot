@@ -10,7 +10,7 @@ from typing import Any
 
 DOMAIN = "commax_ipiot"
 NAME = "COMMAX IP Home IoT (Ruvie)"
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 
 # Config entry data / options keys
 CONF_USERNAME = "username"

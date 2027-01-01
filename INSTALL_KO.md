@@ -1,4 +1,4 @@
-# COMMAX IP Home IoT (Ruvie) — Home Assistant 커스텀 통합 v0.1.1 설치 가이드
+# COMMAX IP Home IoT (Ruvie) — Home Assistant 커스텀 통합 v0.1.2 설치 가이드
 
 코맥스 **IPHomeIoT(루비)** 클라우드 계정을 Home Assistant(HA)와 연동하는 커스텀 통합입니다.
 비용은 **0원**이며, 클라우드 API(`biz.ruvie.co.kr:4000` 로그인 → `api.ruvie.co.kr:4100` 기기 조회·제어)를 사용합니다.

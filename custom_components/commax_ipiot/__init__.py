@@ -59,7 +59,7 @@ class CommaxCoordinator(DataUpdateCoordinator):
 
     async def _async_update_data(self) -> dict[str, Any]:
         try:
-            raw_devices = await self.api.async_list_devices()
+            raw_devices = await self.api.list_devices()
         except CommaxAuthError as err:
             raise UpdateFailed(f"COMMAX 로그인에 실패했습니다: {err}") from err
         except CommaxApiError as err:
@@ -148,7 +148,7 @@ class CommaxCoordinator(DataUpdateCoordinator):
         command = dict(sub)
         command["value"] = "on" if value is True else "off" if value is False else str(value)
 
-        await self.api.async_send_command(device, [command])
+        await self.api.send_command(device, [command])
 
         # Optimistic update so the UI reflects the action immediately; the real
         # state is confirmed by the follow-up refresh (and the regular poll).

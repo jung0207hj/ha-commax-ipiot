@@ -107,7 +107,7 @@ class VersionConstantsTest(unittest.TestCase):
 
         manifest = json.loads((PKG_DIR / "manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(const.VERSION, manifest["version"])
-        self.assertEqual(const.VERSION, "0.1.1")
+        self.assertEqual(const.VERSION, "0.1.2")
 
 
 if __name__ == "__main__":
