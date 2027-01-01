@@ -97,5 +97,18 @@ class SubdeviceHelpersTest(unittest.TestCase):
         self.assertIsNone(const.parse_number({"value": True}))
 
 
+class VersionConstantsTest(unittest.TestCase):
+    def test_app_version_header_format(self):
+        # biz.ruvie.co.kr rejects the 3-part value with HTTP 412 (0113).
+        self.assertEqual(const.APP_VERSION, "0.0.0.1")
+
+    def test_const_version_matches_manifest(self):
+        import json
+
+        manifest = json.loads((PKG_DIR / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(const.VERSION, manifest["version"])
+        self.assertEqual(const.VERSION, "0.1.1")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -151,7 +151,7 @@ class CommaxApiTest(unittest.TestCase):
         headers = call["kwargs"]["headers"]
         self.assertEqual(headers["cmx-dvc-uuid"], "uuid-test-1")
         self.assertEqual(headers["cmx-dvc-os"], "AND")
-        self.assertEqual(headers["cmx-app-version"], "3.2.2")
+        self.assertEqual(headers["cmx-app-version"], "0.0.0.1")
 
         self.assertEqual(api.token, "tok-abc")
         self.assertTrue(api.is_authenticated)

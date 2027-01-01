@@ -10,7 +10,7 @@ from typing import Any
 
 DOMAIN = "commax_ipiot"
 NAME = "COMMAX IP Home IoT (Ruvie)"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 
 # Config entry data / options keys
 CONF_USERNAME = "username"
@@ -29,7 +29,8 @@ DEFAULT_AUTH_URL = "https://biz.ruvie.co.kr:4000/oauth/authorize"
 DEFAULT_API_BASE = "https://api.ruvie.co.kr:4100"
 CLIENT_ID = "APP-AND-com.commax.ipiot"
 CLIENT_SECRET = "uqPDprbr0tt1SzegBIhE-a"
-APP_VERSION = "3.2.2"
+# cmx-app-version header value expected by biz.ruvie.co.kr (4-part format).
+APP_VERSION = "0.0.0.1"
 DEVICE_OS = "AND"
 
 PLATFORMS = ["climate", "switch", "fan", "sensor"]

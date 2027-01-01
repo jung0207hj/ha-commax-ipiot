@@ -5,7 +5,7 @@ IPHomeIoT 3.x 앱이 사용하는 클라우드 API(`biz.ruvie.co.kr:4000` OAuth 
 
 - 도메인: `commax_ipiot`
 - 통합 이름: **COMMAX IP Home IoT (Ruvie)**
-- 현재 버전: `v0.1.0`
+- 현재 버전: `v0.1.1`
 
 ## 주요 기능
 
