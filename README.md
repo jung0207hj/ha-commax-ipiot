@@ -5,7 +5,7 @@ IPHomeIoT 3.x 앱이 사용하는 클라우드 API(`biz.ruvie.co.kr:4000` OAuth 
 
 - 도메인: `commax_ipiot`
 - 통합 이름: **COMMAX IP Home IoT (Ruvie)**
-- 현재 버전: `v0.1.2`
+- 현재 버전: `v0.1.3`
 
 ## 주요 기능
 
@@ -67,7 +67,7 @@ IPHomeIoT 3.x 앱이 사용하는 클라우드 API(`biz.ruvie.co.kr:4000` OAuth 
 | `invalid_auth` (아이디 또는 비밀번호 오류) | IPHomeIoT 3.x 앱에 로그인되는 계정인지 (코맥스 스마트홈 앱 계정과는 다름) |
 | `cannot_connect` (서버 연결 실패) | HA의 인터넷 연결, 라우터·방화벽에서 4000·4100 포트 아웃바운드 허용 여부 |
 | `no_gateway` (게이트웨이 없음) | 계정에 단지 게이트웨이가 연결돼 있는지 (앱에서 기기 목록이 보이는지) |
-| 로그인은 되는데 기기가 0개 | 진단 데이터의 `devices_raw` 확인. `visible: "false"` 기기는 제외됩니다 |
+| 로그인은 되는데 기기가 0개 | 진단 데이터의 `devices_raw` 확인. |
 | 엔티티가 일부만 생김 | `devices_raw`의 `rootDevice` / `subDevice[].sort`가 아직 지원하지 않는 이름일 수 있음 → 로그의 `unknown` 항목 확인 |
 
 ## 라이선스 및 출처

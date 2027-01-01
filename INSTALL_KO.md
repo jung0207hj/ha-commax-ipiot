@@ -1,4 +1,4 @@
-# COMMAX IP Home IoT (Ruvie) — Home Assistant 커스텀 통합 v0.1.2 설치 가이드
+# COMMAX IP Home IoT (Ruvie) — Home Assistant 커스텀 통합 v0.1.3 설치 가이드
 
 코맥스 **IPHomeIoT(루비)** 클라우드 계정을 Home Assistant(HA)와 연동하는 커스텀 통합입니다.
 비용은 **0원**이며, 클라우드 API(`biz.ruvie.co.kr:4000` 로그인 → `api.ruvie.co.kr:4100` 기기 조회·제어)를 사용합니다.
@@ -120,7 +120,7 @@ ls /config/custom_components/commax_ipiot/
 | `sensor` | 검침·환경 (`electricMeter`, `gasMeter`, `waterMeter`, `warmMeter`, `heatMeter`, `airQuality10`, `airQuality2.5`, `co2`, `airTemperature`, `humidity`) | 읽기 전용 수치 |
 
 - 모르는 `rootDevice`/`sort`가 들어와도 **크래시 없이 건너뛰고** 로그에 구조만 남깁니다.
-- `visible: "false"` 기기는 목록에서 제외됩니다.
+- `visible: "false"`(숨김) 난방은 표시하고, 숨김 상태인 다른 기기는 꺼진 엔티티로 추가합니다.
 - 보일러의 `airTemperature`는 climate 엔티티의 현재 온도로 쓰이고, 중복 센서는 만들지 않습니다.
 
 ---
@@ -170,7 +170,7 @@ ls /config/custom_components/commax_ipiot/
 | `invalid_auth` | IPHomeIoT 앱(3.x)에 로그인되는 계정인지. 코맥스 스마트홈 앱 계정과는 다릅니다 |
 | `cannot_connect` | HA의 인터넷 연결, 라우터/방화벽에서 4000·4100 포트 아웃바운드 허용 여부 |
 | `no_gateway` | 이 계정에 단지 게이트웨이가 연결돼 있는지 (앱에서 기기 목록이 보이는지) |
-| 로그인은 되는데 기기가 0개 | diagnostics의 `devices_raw` 확인. `visible: "false"` 로 내려오는 기기는 제외됩니다 |
+| 로그인은 되는데 기기가 0개 | diagnostics의 `devices_raw` 확인. |
 | 엔티티가 일부만 생김 | `devices_raw`의 `rootDevice`/`subDevice[].sort`가 위 표에 없는 이름일 수 있음 → 로그의 `unknown` 항목 확인 |
 | 보일러 온도가 0.5도 단위로 안 바뀜 | 월패드가 정수(1°C)만 받습니다. 5~40°C 범위로 반올림해 전송합니다 |
 | 며칠 지나면 상태가 안 바뀜 | 토큰 만료 시 HTTP 401을 받으면 자동 재로그인 후 1회 재시도합니다. 계속되면 로그 확인 |
